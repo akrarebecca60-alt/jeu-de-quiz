@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Game</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(135deg, #2193b0, #6dd5ed);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.box {
+    background: white;
+    padding: 25px;
+    border-radius: 10px;
+    width: 320px;
+    text-align: center;
+}
+
+button {
+    display: block;
+    width: 100%;
+    margin: 8px 0;
+    padding: 10px;
+    border: none;
+    background: #2193b0;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #176d81;
+}
+
+.correct { background: green !important; }
+.wrong { background: red !important; }
+
+#restart {
+    display: none;
+    background: black;
+}
+</style>
+
+</head>
+<body>
+
+<div class="box">
+    <h2 id="question">Chargement...</h2>
+    <div id="answers"></div>
+
+    <button id="next">Suivant ➡️</button>
+
+    <p id="score"></p>
+
+    <button id="restart" onclick="rejouer()">Rejouer 🔄</button>
+</div>
+
+<script>
+const quiz = [
+    {
+        question: "Capitale de la Côte d'Ivoire ?",
+        answers: ["Abidjan", "Yamoussoukro", "Bouaké", "Daloa"],
+        correct: 1
+    },
+    {
+        question: "5 x 2 = ?",
+        answers: ["10", "8", "12", "15"],
+        correct: 0
+    },
+    {
+        question: "HTML signifie ?",
+        answers: ["HyperText Markup Language", "HighText Machine", "Home Tool", "Hyperlink Text"],
+        correct: 0
+    }
+];
+
+let index = 0;
+let score = 0;
+
+const question = document.getElementById("question");
+const answers = document.getElementById("answers");
+const nextBtn = document.getElementById("next");
+const scoreText = document.getElementById("score");
+const restartBtn = document.getElementById("restart");
+
+/* Charger question */
+function loadQuestion() {
+    const q = quiz[index];
+    question.textContent = q.question;
+    answers.innerHTML = "";
+
+    q.answers.forEach((ans, i) => {
+        const btn = document.createElement("button");
+        btn.textContent = ans;
+
+        btn.onclick = () => checkAnswer(i);
+
+        answers.appendChild(btn);
+    });
+}
+
+/* Vérifier réponse */
+function checkAnswer(i) {
+    const correct = quiz[index].correct;
+    const buttons = answers.querySelectorAll("button");
+
+    buttons.forEach((btn, idx) => {
+        if (idx === correct) btn.classList.add("correct");
+        else btn.classList.add("wrong");
+        btn.disabled = true;
+    });
+
+    if (i === correct) score++;
+}
+
+/* Bouton suivant */
+nextBtn.addEventListener("click", () => {
+    index++;
+
+    if (index < quiz.length) {
+        loadQuestion();
+    } else {
+        question.textContent = "🎉 Quiz terminé !";
+        answers.innerHTML = "";
+        scoreText.textContent = "Score : " + score + "/" + quiz.length;
+
+        restartBtn.style.display = "block";
+        nextBtn.style.display = "none";
+    }
+});
+
+/* Rejouer */
+function rejouer() {
+    index = 0;
+    score = 0;
+
+    restartBtn.style.display = "none";
+    nextBtn.style.display = "block";
+    scoreText.textContent = "";
+
+    loadQuestion();
+}
+
+/* Démarrage */
+loadQuestion();
+</script>
+
+</body>
+</html>
